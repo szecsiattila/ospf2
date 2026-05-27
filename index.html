@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routing és OSPF Kvíz</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#0f172a;
+color:white;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#1e293b;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+}
+
+.question{
+margin-bottom:25px;
+padding:15px;
+background:#334155;
+border-radius:10px;
+transition:0.3s;
+}
+
+button{
+background:#38bdf8;
+border:none;
+padding:12px 20px;
+font-size:16px;
+font-weight:bold;
+border-radius:8px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0ea5e9;
+}
+
+.result{
+margin-top:25px;
+font-size:22px;
+font-weight:bold;
+text-align:center;
+}
+
+.correct{
+color:#22c55e;
+}
+
+.wrong{
+color:#ef4444;
+}
+
+.feedback{
+margin-top:10px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Routing és OSPF Kvíz</h1>
+
+<form id="quizForm"></form>
+
+<div style="text-align:center">
+<button type="button" onclick="checkQuiz()">Kvíz kiértékelése</button>
+</div>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const questions=[
+
+{
+question:"1. Mi a routing elsődleges feladata?",
+answers:[
+"Az adatcsomagok legjobb útvonalának meghatározása",
+"IP-címek kiosztása a klienseknek",
+"A MAC-címek titkosítása"
+],
+correct:0
+},
+
+{
+question:"2. Mi a fő különbség a statikus és dinamikus routing között?",
+answers:[
+"A dinamikus routing automatikusan tanul útvonalakat",
+"A statikus routing gyorsabb konvergenciát használ",
+"A dinamikus routing nem használ routing táblát"
+],
+correct:0
+},
+
+{
+question:"3. Mi a metric szerepe?",
+answers:[
+"Segít kiválasztani a legjobb útvonalat",
+"Meghatározza a DHCP lease időt",
+"Az OSPF Area számát mutatja"
+],
+correct:0
+},
+
+{
+question:"4. Mit jelent a konvergencia?",
+answers:[
+"A routerek közös hálózati állapotának kialakulása",
+"A routing tábla törlése",
+"Két router fizikai összekötése"
+],
+correct:0
+},
+
+{
+question:"5. Mi az OSPF egyik legfontosabb előnye?",
+answers:[
+"Gyors konvergencia és skálázhatóság",
+"Nem használ CPU-t",
+"Nem igényel routing táblát"
+],
+correct:0
+},
+
+{
+question:"6. Mire használható az Area 0?",
+answers:[
+"OSPF központi gerincterületként működik",
+"Titkosított forgalom kezelésére",
+"DHCP kiszolgálására"
+],
+correct:0
+},
+
+{
+question:"7. Mi az ABR szerepe?",
+answers:[
+"Különböző OSPF area-k összekapcsolása",
+"IP-címek fordítása",
+"STP root bridge kiválasztása"
+],
+correct:0
+},
+
+{
+question:"8. Miért van szükség DR és BDR szerepkörre?",
+answers:[
+"A szomszédságok számának csökkentésére",
+"IP-cím ütközések kezelésére",
+"VLAN-ok automatikus létrehozására"
+],
+correct:0
+},
+
+{
+question:"9. Melyik paranccsal ellenőrizhető az OSPF neighbor állapot?",
+answers:[
+"show ip ospf neighbor",
+"show interfaces trunk",
+"show vlan brief"
+],
+correct:0
+},
+
+{
+question:"10. Miért fontos a gyors konvergencia?",
+answers:[
+"Kisebb szolgáltatáskiesést eredményez",
+"Nagyobb MTU méretet ad",
+"Csökkenti a VLAN-ok számát"
+],
+correct:0
+},
+
+{
+question:"11. Melyik routing protokoll link-state típusú?",
+answers:[
+"OSPF",
+"RIP",
+"IGRP"
+],
+correct:0
+},
+
+{
+question:"12. Melyik algoritmust használja az OSPF?",
+answers:[
+"Dijkstra SPF algoritmus",
+"Bellman-Ford algoritmus",
+"Round Robin algoritmus"
+],
+correct:0
+},
+
+{
+question:"13. Mi történhet hibás OSPF area konfiguráció esetén?",
+answers:[
+"Nem épül fel neighbor kapcsolat",
+"A switch leáll",
+"A DHCP szolgáltatás megszűnik"
+],
+correct:0
+},
+
+{
+question:"14. Mit mutat a 'show ip route' parancs?",
+answers:[
+"A routing táblát",
+"Az STP állapotokat",
+"A switch MAC-címeit"
+],
+correct:0
+},
+
+{
+question:"15. Miért előnyös a dinamikus routing nagy hálózatban?",
+answers:[
+"Automatikusan kezeli a változásokat",
+"Nem igényel IP-címeket",
+"Kikapcsolja a redundáns kapcsolatokat"
+],
+correct:0
+}
+
+];
+
+const form=document.getElementById("quizForm");
+
+questions.forEach((q,index)=>{
+
+let html=`
+<div class="question">
+<h3>${q.question}</h3>
+`;
+
+q.answers.forEach((a,i)=>{
+
+html+=`
+<label>
+<input type="radio" name="q${index}" value="${i}">
+${a}
+</label><br>
+`;
+
+});
+
+html+="</div>";
+
+form.innerHTML+=html;
+
+});
+
+function checkQuiz(){
+
+let score=0;
+
+document.querySelectorAll(".feedback").forEach(el=>el.remove());
+
+document.querySelectorAll(".question").forEach(q=>{
+q.style.border="none";
+});
+
+questions.forEach((q,index)=>{
+
+let selected=document.querySelector(`input[name=q${index}]:checked`);
+let box=document.querySelectorAll(".question")[index];
+
+if(selected && parseInt(selected.value)===q.correct){
+
+score++;
+
+box.style.border="3px solid #22c55e";
+
+let feedback=document.createElement("div");
+
+feedback.className="feedback";
+feedback.style.color="#22c55e";
+feedback.innerHTML="✔ Helyes válasz";
+
+box.appendChild(feedback);
+
+}else{
+
+box.style.border="3px solid #ef4444";
+
+let feedback=document.createElement("div");
+
+feedback.className="feedback";
+feedback.style.color="#ef4444";
+feedback.innerHTML=`✖ Helyes válasz: <b>${q.answers[q.correct]}</b>`;
+
+box.appendChild(feedback);
+
+}
+
+});
+
+const result=document.getElementById("result");
+
+result.innerHTML=`Eredmény: ${score}/${questions.length}`;
+
+if(score>=13){
+
+result.className="result correct";
+result.innerHTML+="<br>Kiváló! Az OSPF szomszédok elégedetten cserélnek LSA-kat.";
+
+}
+else if(score>=8){
+
+result.className="result";
+result.innerHTML+="<br>Nem rossz. A routing tábla még nem esett pánikba.";
+
+}
+else{
+
+result.className="result wrong";
+result.innerHTML+="<br>Gyakorlás ajánlott. Valahol egy router épp elvesztette az útvonalat az élethez.";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
